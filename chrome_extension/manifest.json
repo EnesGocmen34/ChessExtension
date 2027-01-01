@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Türkçe Satranç Koçu — Lichess & Chess.com (Stockfish 19)",
+  "version": "2.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuxtj2hTky4zAVbSoEQ+71gaBK0r8z3XBUFXiFh/Irx2+RYC1WRFeFu5sh/alKWgtS68Mdkp5lvBLQgddVfO66SgzQUtvfbUZZXWJqtX78myx4Hy/jBK+B8mtiWUQbawPYL28aWePOTs7/iQ6Fr3kWQQZf8cXyj0Ci8NjIjRX7GzW4urgcDs3MrzVk6sNfuvQPVZN0PqYY3AD+Ob9EkeoShxDpBaRDULW+XBmFmEMs/Ec4vR5NNRkdg0XtmPmhEFJ0du6NyVkkKeIiemFyp9xTZdOkjWApS6qhqKjTTXt2Kc37rwoJcLFHShW1GOseCH6zPSHgfYm4XSrai/oLMYVfwIDAQAB",
+  "description": "Gömülü Stockfish 19 WASM veya sıfır-pencere Native Stockfish 19 (.exe) ile Lichess ve Chess.com tahtalarını okur ve canlı Türkçe satranç koçluğu sunar.",
+  "permissions": ["storage", "offscreen", "nativeMessaging"],
+  "host_permissions": [
+    "https://lichess.org/*",
+    "https://www.chess.com/*",
+    "https://chess.com/*",
+    "https://enesgocmen.onrender.com/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Türkçe Satranç Koçu",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://lichess.org/*",
+        "https://www.chess.com/*",
+        "https://chess.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

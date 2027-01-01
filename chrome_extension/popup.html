@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Türkçe Satranç Koçu</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+
+<body>
+  <!-- İlk Kurulum İsteğe Bağlı Veri Paylaşımı Ekranı -->
+  <div id="consent-screen" class="consent-screen hidden">
+    <div class="consent-card">
+      <div class="consent-icon">♟️</div>
+      <h2>Kullanım verilerimi geliştirici ile paylaş (isteğe bağlı)</h2>
+      <p class="consent-note">* Eklentiyi daha da ileriye taşımak için izin verdiğiniz takdirde bazı verilerinizi
+        toplarız.</p>
+      <div class="consent-actions">
+        <button type="button" id="consent-accept" class="consent-btn consent-btn-yes">✅ İzin Ver ve Devam Et</button>
+        <button type="button" id="consent-decline" class="consent-btn consent-btn-no">İzin Vermeden Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="main-container">
+    <div class="hero">
+      <img src="icons/icon48.png" alt="Satranç Koçu" class="hero-logo" />
+      <div class="hero-text">
+        <h1>Satranç Koçu</h1>
+        <p>Lichess &amp; Chess.com • Stockfish 19</p>
+      </div>
+      <span id="status-pill" class="pill pill-wait">Yükleniyor...</span>
+    </div>
+
+    <div id="remote-notice" class="remote-notice hidden"></div>
+
+    <div class="section-title">
+      <span>🎯 Görünüm &amp; Oyun Yardımı</span>
+    </div>
+    <div class="card">
+      <label class="row">
+        <span class="row-label">Koç Panelini Göster</span>
+        <input type="checkbox" id="enabled" class="switch" checked />
+      </label>
+      <label class="row"
+        title="Önerileri, okları, derinliği, doğruluk oranını ve geri bildirimleri gizleyip yalnızca değerlendirme barını gösterir">
+        <span class="row-label">Sadece Eval Barı Göster <small>(İpucu Gizle)</small></span>
+        <input type="checkbox" id="evalBarOnly" class="switch" />
+      </label>
+      <div class="row row-static row-scale">
+        <span class="row-label">Panel Boyutu <strong id="panelScale-label" class="scale-val">100%</strong></span>
+        <input type="range" id="panelScale" class="scale-slider" min="70" max="135" step="5" value="100"
+          title="Tahta üstü koç panelinin büyüklüğünü ayarla" />
+      </div>
+      <label class="row">
+        <span class="row-label">Tahta Üzerinde Öneri Oku</span>
+        <input type="checkbox" id="showArrow" class="switch" checked />
+      </label>
+      <label class="row">
+        <span class="row-label">Sıra rakipteyken de hamle öner</span>
+        <input type="checkbox" id="suggestOnOpponentTurn" class="switch" />
+      </label>
+      <label class="row">
+        <span class="row-label">Devam yolunu tahtada çiz (1-2-3-4)</span>
+        <input type="checkbox" id="showPvArrows" class="switch" />
+      </label>
+      <label class="row">
+        <span class="row-label">Bilgisayara karşı oto oyna <small>(Chess.com)</small></span>
+        <input type="checkbox" id="autoPlayComputer" class="switch" />
+      </label>
+      <div class="row row-static">
+        <span class="row-label">Oto Bekleme <small>(sn, opsiyonel)</small></span>
+        <div class="range-inputs">
+          <input type="number" id="autoPlayMinSec" class="num-input" min="0" max="120" step="0.5" placeholder="Min"
+            title="En az bekleme süresi (opsiyonel)" />
+          <span class="dash">–</span>
+          <input type="number" id="autoPlayMaxSec" class="num-input" min="0" max="120" step="0.5" placeholder="Max"
+            title="En fazla bekleme süresi (opsiyonel)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>🧠 Motor Ayarları</span>
+    </div>
+    <div class="card">
+      <label class="row"
+        title="Oto: start_coach_server.bat açıksa yerel çok çekirdekli stockfish.exe'yi kullanır, kapalıysa tarayıcı içi WASM'a geçer">
+        <span class="row-label">Motor Modu</span>
+        <select id="engineMode">
+          <option value="auto" selected>Oto (Native → WASM)</option>
+          <option value="native">Yerel Native SF19 (.exe)</option>
+          <option value="wasm">Tarayıcı İçi WASM</option>
+        </select>
+      </label>
+      <div class="row row-static">
+        <span class="row-label">Düşünme Süresi <small>(ms)</small></span>
+        <div class="range-inputs">
+          <input type="number" id="thinkTimeMs" class="num-input num-ms" min="50" max="10000" step="50" value="1000"
+            title="Hamle başına maksimum motor düşünme süresi (milisaniye)" />
+          <span class="dash">ms</span>
+        </div>
+      </div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-ms="150">⚡ 150ms</button>
+        <button type="button" class="preset-btn" data-ms="400">🔥 400ms</button>
+        <button type="button" class="preset-btn" data-ms="1000">⚖️ 1000ms</button>
+        <button type="button" class="preset-btn" data-ms="2500">🧠 2500ms</button>
+      </div>
+      <div class="row row-static">
+        <span class="row-label">Analiz Derinliği <small>(1–20)</small></span>
+        <div class="stepper">
+          <button type="button" id="depth-minus" class="step-btn" title="Derinliği azalt">−</button>
+          <input type="number" id="depth" class="num-input num-depth" min="1" max="20" step="1" value="14" />
+          <button type="button" id="depth-plus" class="step-btn" title="Derinliği artır">+</button>
+        </div>
+      </div>
+      <label class="row">
+        <span class="row-label">Öneri Sayısı</span>
+        <select id="multipv">
+          <option value="1">1 Hamle</option>
+          <option value="3" selected>3 Hamle</option>
+        </select>
+      </label>
+      <label class="row" title="Anonim aktif kullanıcı ve maç istatistiklerini geliştirici ile paylaş (isteğe bağlı)">
+        <span class="row-label">Kullanım verilerini paylaş <small>(isteğe bağlı)</small></span>
+        <input type="checkbox" id="telemetryConsent" class="switch" />
+      </label>
+    </div>
+
+    <div class="footer" id="server-hint">
+      <span class="footer-note">Tarayıcı içi SF19 WASM ♟️</span>
+      <a href="https://enesgocmen.onrender.com" target="_blank" rel="noopener noreferrer" class="credit-link"
+        title="Enes GÖÇMEN">
+        Made by <strong>Enes GÖÇMEN</strong> ↗
+      </a>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+
+</html>
